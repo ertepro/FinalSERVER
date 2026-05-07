@@ -1,0 +1,200 @@
+@baseUrl = http://localhost:3000/api
+@token = YOUR_JWT_TOKEN_HERE
+@clientId = CLIENT_ID_HERE
+@projectId = PROJECT_ID_HERE
+@noteId = NOTE_ID_HERE
+
+# ─── CLIENTS ────────────────────────────────────────────────────────────────
+
+### Create client
+POST {{baseUrl}}/client
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Acme Constructora S.A.",
+  "cif": "A87654321",
+  "email": "info@acme.es",
+  "phone": "915551234",
+  "address": {
+    "street": "Paseo de la Castellana",
+    "number": "55",
+    "postal": "28046",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+###
+
+### List clients (paginated + filter)
+GET {{baseUrl}}/client?page=1&limit=10&name=Acme&sort=-createdAt
+Authorization: Bearer {{token}}
+
+###
+
+### Get specific client
+GET {{baseUrl}}/client/{{clientId}}
+Authorization: Bearer {{token}}
+
+###
+
+### Update client
+PUT {{baseUrl}}/client/{{clientId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "phone": "916667788" }
+
+###
+
+### Archive client (soft delete)
+DELETE {{baseUrl}}/client/{{clientId}}?soft=true
+Authorization: Bearer {{token}}
+
+###
+
+### Hard delete client
+DELETE {{baseUrl}}/client/{{clientId}}?soft=false
+Authorization: Bearer {{token}}
+
+###
+
+### List archived clients
+GET {{baseUrl}}/client/archived
+Authorization: Bearer {{token}}
+
+###
+
+### Restore archived client
+PATCH {{baseUrl}}/client/{{clientId}}/restore
+Authorization: Bearer {{token}}
+
+
+# ─── PROJECTS ───────────────────────────────────────────────────────────────
+
+### Create project
+POST {{baseUrl}}/project
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Reforma Oficinas Torre Norte",
+  "projectCode": "PROJ-2024-001",
+  "client": "{{clientId}}",
+  "notes": "Reforma integral de planta 3",
+  "address": {
+    "street": "Avenida de América",
+    "number": "10",
+    "postal": "28028",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+###
+
+### List projects
+GET {{baseUrl}}/project?page=1&limit=10&active=true&sort=-createdAt
+Authorization: Bearer {{token}}
+
+###
+
+### Get project
+GET {{baseUrl}}/project/{{projectId}}
+Authorization: Bearer {{token}}
+
+###
+
+### Update project
+PUT {{baseUrl}}/project/{{projectId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "active": false }
+
+###
+
+### Archive project
+DELETE {{baseUrl}}/project/{{projectId}}?soft=true
+Authorization: Bearer {{token}}
+
+###
+
+### Restore project
+PATCH {{baseUrl}}/project/{{projectId}}/restore
+Authorization: Bearer {{token}}
+
+
+# ─── DELIVERY NOTES ─────────────────────────────────────────────────────────
+
+### Create hours delivery note
+POST {{baseUrl}}/deliverynote
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "project": "{{projectId}}",
+  "client": "{{clientId}}",
+  "format": "hours",
+  "description": "Instalación eléctrica planta 3",
+  "workDate": "2024-06-15",
+  "hours": 16,
+  "workers": [
+    { "name": "Juan Martínez", "hours": 8 },
+    { "name": "Pedro López", "hours": 8 }
+  ]
+}
+
+###
+
+### Create material delivery note
+POST {{baseUrl}}/deliverynote
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "project": "{{projectId}}",
+  "client": "{{clientId}}",
+  "format": "material",
+  "description": "Suministro de hormigón",
+  "workDate": "2024-06-16",
+  "material": "Hormigón HA-25",
+  "quantity": 10,
+  "unit": "m3"
+}
+
+###
+
+### List delivery notes with filters
+GET {{baseUrl}}/deliverynote?page=1&limit=10&format=hours&signed=false&sort=-workDate
+Authorization: Bearer {{token}}
+
+###
+
+### Get specific delivery note
+GET {{baseUrl}}/deliverynote/{{noteId}}
+Authorization: Bearer {{token}}
+
+###
+
+### Sign delivery note
+PATCH {{baseUrl}}/deliverynote/{{noteId}}/sign
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "signatureData": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+}
+
+###
+
+### Download PDF
+GET {{baseUrl}}/deliverynote/pdf/{{noteId}}
+Authorization: Bearer {{token}}
+
+###
+
+### Delete delivery note (only unsigned)
+DELETE {{baseUrl}}/deliverynote/{{noteId}}
+Authorization: Bearer {{token}}
